@@ -1,0 +1,22 @@
+﻿from sqlalchemy import Column, String, Boolean, DateTime, Text, JSON
+from sqlalchemy.sql import func
+from .database import Base
+
+class User(Base):
+    __tablename__ = "users"
+    # usamos String/UUID como texto para manter compatibilidade com o schema DB (gen_random_uuid)
+    id = Column(String, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True, nullable=False)
+    name = Column(String, nullable=True)
+    hashed_password = Column(String, nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+class Comprovante(Base):
+    __tablename__ = "comprovantes"
+    id = Column(String, primary_key=True, index=True)
+    owner_id = Column(String, nullable=True, index=True)
+    arquivo_url = Column(String, nullable=True)
+    status = Column(String, default="pendente", index=True)
+    meta = Column(JSON, nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
