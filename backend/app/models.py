@@ -21,3 +21,5 @@ class Comprovante(Base):
     status = Column(String, default="pendente", index=True)
     meta = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
