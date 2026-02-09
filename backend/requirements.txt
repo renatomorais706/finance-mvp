@@ -1,23 +1,26 @@
-﻿fastapi==0.115.0
+fastapi==0.115.0
 uvicorn==0.30.0
 python-multipart==0.0.7
 
-sqlmodel==0.0.20
+# ORM / Database
+sqlmodel==0.0.31
+sqlalchemy>=2.0
 psycopg2-binary==2.9.9
 
-pydantic==1.10.13
+# Pydantic V2 (OBRIGATÓRIO)
+pydantic>=2.7
+pydantic-settings>=2.0
+email-validator>=2.0
 
-# email validator necessário para validar campos Email do pydantic
-email-validator==1.3.1
-
-# Google Cloud Storage (para signed URLs / GCS integration)
-google-cloud-storage==2.9.0
-
-python-jose==3.3.0
+# Auth / Security
+python-jose==3.5.0
 passlib[bcrypt]==1.7.4
-bcrypt==4.1.2
+bcrypt==3.2.2
 
+# Infra
 redis==5.0.1
 requests==2.31.0
-celery==5.3.6
-python-dotenv==1.0.0
+python-dotenv==1.0.1
+
+# Migrations
+alembic==1.17.2

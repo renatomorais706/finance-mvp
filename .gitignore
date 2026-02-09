@@ -1,5 +1,23 @@
-﻿node_modules/
-.env
+﻿# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
+# Envs
+.env
+backend/.env
+
+# Alembic temporários
+alembic_autogen.db
+backend/alembic_autogen.db
+*.bak
+*.bak/
+
+# Node
+node_modules/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db

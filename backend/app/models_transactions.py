@@ -1,21 +1,33 @@
-﻿from typing import Optional
-from sqlmodel import SQLModel, Field
-from datetime import date, datetime
-from uuid import uuid4
+﻿import uuid
+from datetime import datetime
 
-class TransactionBase(SQLModel):
-    title: str
-    type: str  # 'income' or 'expense'
-    amount: float
-    category: Optional[str] = None
-    date: date
+from sqlalchemy import Column, DateTime, ForeignKey, Numeric, Text
+from sqlalchemy.dialects.postgresql import UUID
 
-class Transaction(TransactionBase, table=True):
-    id: str = Field(default_factory=lambda: str(uuid4()), primary_key=True, index=True)
-    user_id: str = Field(index=True)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+from .database import Base
+from .models import User   # ✅ IMPORT CRÍTICO
 
-class TransactionCreate(TransactionBase):
-    pass
+class Transaction(Base):
+    __tablename__ = "transactions"
 
+    id = Column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,          # 🔑 GERA UUID NO PYTHON
+        nullable=False
+    )
 
+    amount = Column(Numeric, nullable=False)
+    description = Column(Text, nullable=True)
+
+    user_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )

@@ -1,4 +1,4 @@
-# create_tables.py ? tenta importar modelos por v?rios nomes (plural/singular/typo)
+﻿# create_tables.py ? tenta importar modelos por v?rios nomes (plural/singular/typo)
 # e cria as tabelas via SQLModel.metadata.create_all(engine)
 
 from sqlmodel import SQLModel
@@ -17,7 +17,7 @@ _models_to_try = [
     "app.models_transactions",
     "app.models_transaction",
     "app.models_trasaction",  # typo antigo
-    "models_transactions",
+    "models.transactions",
     "models_transaction",
     "models_trasaction",
 ]
@@ -38,4 +38,7 @@ else:
 print("Creating tables...")
 SQLModel.metadata.create_all(engine)
 print("Done.")
+
+
+
 

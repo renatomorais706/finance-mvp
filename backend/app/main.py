@@ -1,33 +1,85 @@
 ﻿from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
-from . import database, models
-from .routes_gcs import router as gcs_router
+from fastapi.staticfiles import StaticFiles
+from fastapi.openapi.utils import get_openapi
+
 from .auth import router as auth_router
+from .transactions import router as transactions_router
 
-models.Base.metadata.create_all(bind=database.engine)
+# =========================
+# APP
+# =========================
+app = FastAPI(title="Finance MVP Backend")
 
-app = FastAPI(title="Finance MVP Full Backend")
-
+# =========================
+# CORS (DEVE VIR ANTES DAS ROTAS)
+# =========================
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # para dev; em produção coloque seu domínio
+    allow_origins=[
+        "http://localhost:5173",  # Frontend Vite
+        "http://localhost:3000",  # Opcional (caso use outro frontend)
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-app.include_router(auth_router, prefix="/api/auth", tags=["auth"])
-app.include_router(gcs_router, prefix="/api", tags=["upload"])
+# =========================
+# ROUTES
+# =========================
+app.include_router(
+    auth_router,
+    prefix="/api/auth",
+    tags=["auth"]
+)
 
+app.include_router(
+    transactions_router,
+    prefix="/api/transactions",
+    tags=["transactions"]
+)
+
+# =========================
+# HEALTH
+# =========================
 @app.get("/_health")
 def health():
     return {"ok": True}
 
-# Serve arquivos enviados
-app.mount('/uploads', StaticFiles(directory='uploads'), name='uploads')
+# =========================
+# STATIC FILES
+# =========================
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+
+# =========================
+# OPENAPI / SWAGGER (JWT)
+# =========================
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+
+    openapi_schema = get_openapi(
+        title="Finance MVP Backend",
+        version="1.0.0",
+        description="API Finance MVP",
+        routes=app.routes,
+    )
+
+    openapi_schema["components"]["securitySchemes"] = {
+        "BearerAuth": {
+            "type": "http",
+            "scheme": "bearer",
+            "bearerFormat": "JWT",
+        }
+    }
+
+    openapi_schema["security"] = [
+        {"BearerAuth": []}
+    ]
+
+    app.openapi_schema = openapi_schema
+    return app.openapi_schema
 
 
-from .routes_transactions import router as transactions_router
-app.include_router(transactions_router, prefix="/api/transactions", tags=["transactions"])
-
+app.openapi = custom_openapi

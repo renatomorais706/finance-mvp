@@ -1,13 +1,19 @@
-# Build stage
-FROM node:18-alpine AS build
+# ---------- build stage ----------
+FROM node:20-alpine AS build
+
 WORKDIR /app
-COPY package.json package-lock.json* ./
+
+COPY package*.json ./
 RUN npm install
+
 COPY . .
 RUN npm run build
 
-# Run stage
-FROM nginx:stable-alpine
-COPY --from=build /app/build /usr/share/nginx/html
-EXPOSE 3000
+# ---------- production stage ----------
+FROM nginx:alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
 CMD ["nginx", "-g", "daemon off;"]

@@ -72,3 +72,5 @@ def upload_comprovante(file: UploadFile = File(...), db: Session = Depends(get_d
         "status": comp.status,
         "created_at": comp.created_at.isoformat() if comp.created_at else None
     }
+
+

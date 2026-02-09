@@ -1,40 +1,58 @@
-﻿# create_tables.py — tenta importar modelos por vários nomes (plural/singular/typo)
-# e cria as tabelas via SQLModel.metadata.create_all(engine)
+﻿"""
+create_tables.py
+Cria tabelas do projeto usando SQLModel.metadata.
+Descobre o engine automaticamente em vários módulos possíveis.
+"""
 
+import importlib
+import sys
+import os
 from sqlmodel import SQLModel
-from importlib import import_module
 
-# importa engine do pacote app.db
-try:
-    # quando executado como -m app.create_tables (dentro do container)
-    from .db import engine
-except Exception:
-    # fallback (executando localmente)
-    from db import engine
+# Garantir que o projeto (pasta /app) esteja no sys.path
+BASE_DIR = os.path.dirname(os.path.dirname(__file__))  # backend/.. → raíz do projeto
+if BASE_DIR not in sys.path:
+    sys.path.append(BASE_DIR)
 
-# nomes possíveis dos módulos de models
-_models_to_try = [
-    "app.models_transactions",
-    "app.models_transaction",
-    "app.models_trasaction",  # typo antigo
-    "models_transactions",
-    "models_transaction",
-    "models_trasaction",
+engine = None
+
+# Módulos onde o engine pode estar (tentamos todos)
+candidates_engine = [
+    "app.db",          # comum
+    "app.database",    # comum
+    "app.core.db",     # variação
+    "db",              # fallback
 ]
 
-imported = []
-for m in _models_to_try:
+for modname in candidates_engine:
     try:
-        import_module(m)
-        imported.append(m)
+        m = importlib.import_module(modname)
+        if hasattr(m, "engine"):
+            engine = getattr(m, "engine")
+            print(f"[OK] Usando engine de {modname}")
+            break
     except Exception:
-        pass
+        continue
 
-if not imported:
-    print("Aviso: nenhum módulo de models foi importado (nenhum nome encontrado). Verifique os arquivos em app/")
-else:
-    print("Importados:", imported)
+# Importar models para garantir que SQLModel.metadata tenha todas as tabelas
+try:
+    import app.models_transactions as models_transactions
+    print("[OK] Models importadas de app.models_transactions")
+except Exception:
+    try:
+        import app.models as models
+        print("[OK] Models importadas de app.models")
+    except Exception:
+        print("[WARN] Nenhum módulo de models pôde ser importado automaticamente.")
 
-print("Creating tables...")
-SQLModel.metadata.create_all(engine)
-print("Done.")
+if engine is None:
+    raise RuntimeError(
+        "ERRO: Não consegui localizar 'engine'. Verifique se app/db.py ou app/database.py existem e exportam engine."
+    )
+
+def main():
+    SQLModel.metadata.create_all(engine)
+    print("[OK] Tabelas criadas (se não existiam).")
+
+if __name__ == "__main__":
+    main()

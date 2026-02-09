@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+﻿from sqlalchemy.orm import Session
 from . import models
 from datetime import datetime
 
@@ -31,3 +31,5 @@ def update_comprovante_status(db: Session, comprovante_id: str, status: str, met
 
 def list_comprovantes_by_status(db: Session, status: str):
     return db.query(models.Comprovante).filter(models.Comprovante.status == status).all()
+
+

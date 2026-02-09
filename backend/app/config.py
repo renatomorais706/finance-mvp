@@ -1,28 +1,14 @@
-﻿# config.py — fallback seguro para pydantic v1/v2
-# Tenta usar pydantic v2 pydantic_settings; se não existir, usa pydantic v1.
+﻿from pydantic_settings import BaseSettings
+from pydantic import Field
 
-try:
-    # pydantic v2 (opcional)
-    from pydantic_settings import BaseSettings  # type: ignore
-    from pydantic import Field
-    PydanticSettingsMode = 2
-except Exception:
-    # fallback pydantic v1
-    from pydantic import BaseSettings, Field  # type: ignore
-    PydanticSettingsMode = 1
-
-from typing import Optional
 
 class Settings(BaseSettings):
-    DATABASE_URL: str = "postgresql://postgres:postgres@db:5432/postgres"
-    JWT_SECRET: str = "changeme"
-    GCS_BUCKET: Optional[str] = None
-    CELERY_BROKER: Optional[str] = None
-    CELERY_BACKEND: Optional[str] = None
-    UPLOAD_DIR: Optional[str] = "/app/uploads"
-    GOOGLE_APPLICATION_CREDENTIALS: Optional[str] = "/app/vision-credentials.json"
+    DATABASE_URL: str = Field(..., env="DATABASE_URL")
+    JWT_SECRET: str = Field(..., env="JWT_SECRET")
 
     class Config:
         env_file = ".env"
+        extra = "ignore"  # <<< PERMITE VARIÁVEIS EXTRAS
+
 
 settings = Settings()
