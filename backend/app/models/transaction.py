@@ -1,21 +1,24 @@
 from datetime import datetime
 from uuid import UUID, uuid4
-from typing import Optional
 
-from sqlmodel import Field, Relationship
-
-from .base import BaseModel
+from sqlmodel import SQLModel, Field
+from sqlalchemy import Column, DateTime
 
 
-class Transaction(BaseModel, table=True):
+class Transaction(SQLModel, table=True):
     __tablename__ = "transactions"
 
     id: UUID = Field(default_factory=uuid4, primary_key=True)
 
     amount: float
-    description: Optional[str] = None
+    description: str | None = None
 
-    user_id: UUID = Field(foreign_key="users.id", index=True)
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    type: str
+    category: str
+    date: datetime
 
-    user: "User" = Relationship(back_populates="transactions")
+    user_id: UUID
+
+    created_at: datetime = Field(
+        sa_column=Column(DateTime, default=datetime.utcnow)
+    )

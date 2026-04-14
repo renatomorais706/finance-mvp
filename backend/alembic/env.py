@@ -1,6 +1,7 @@
 ﻿from logging.config import fileConfig
-from sqlalchemy import engine_from_config, pool, create_engine
+from sqlalchemy import engine_from_config, pool
 from alembic import context
+
 import os
 import sys
 
@@ -11,10 +12,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 sys.path.append(BASE_DIR)
 
 # ===============================
-# IMPORTS DOS MODELS (CRÍTICO)
+# IMPORT DOS MODELS (CRÍTICO)
 # ===============================
 from sqlmodel import SQLModel
-from app.models import User, Transaction
+from app.models.user import User
+from app.models.transaction import Transaction
 
 target_metadata = SQLModel.metadata
 
@@ -27,22 +29,14 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # ===============================
-# DATABASE URL (ENV)
-# ===============================
-DATABASE_URL = os.getenv("DATABASE_URL")
-
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL não definida no ambiente")
-
-# ===============================
 # MIGRATIONS OFFLINE
 # ===============================
 def run_migrations_offline():
+    url = config.get_main_option("sqlalchemy.url")
     context.configure(
-        url=DATABASE_URL,
+        url=url,
         target_metadata=target_metadata,
         literal_binds=True,
-        dialect_opts={"paramstyle": "named"},
         compare_type=True,
     )
 
@@ -53,8 +47,9 @@ def run_migrations_offline():
 # MIGRATIONS ONLINE
 # ===============================
 def run_migrations_online():
-    connectable = create_engine(
-        DATABASE_URL,
+    connectable = engine_from_config(
+        config.get_section(config.config_ini_section),
+        prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
 

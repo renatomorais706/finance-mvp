@@ -1,4 +1,4 @@
-from .config import settings
+from app.config import settings
 from datetime import datetime, timedelta
 from typing import Optional
 from uuid import UUID, uuid4
@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 from jose import jwt, JWTError
 from passlib.context import CryptContext
 
-from .database import get_db
-from .models import User
+from app.database.session import get_db
+from app.models.user import User
 
 # ======================
 # CONFIG

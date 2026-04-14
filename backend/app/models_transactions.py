@@ -1,11 +1,11 @@
 ﻿import uuid
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey, Numeric, Text
+from sqlalchemy import Column, DateTime, ForeignKey, Numeric, String
 from sqlalchemy.dialects.postgresql import UUID
 
-from .database import Base
-from .models import User   # ✅ IMPORT CRÍTICO
+from app.database.base import Base
+
 
 class Transaction(Base):
     __tablename__ = "transactions"
@@ -13,12 +13,34 @@ class Transaction(Base):
     id = Column(
         UUID(as_uuid=True),
         primary_key=True,
-        default=uuid.uuid4,          # 🔑 GERA UUID NO PYTHON
+        default=uuid.uuid4,
         nullable=False
     )
 
-    amount = Column(Numeric, nullable=False)
-    description = Column(Text, nullable=True)
+    amount = Column(
+        Numeric(10, 2),  # precisão para valores monetários
+        nullable=False
+    )
+
+    type = Column(
+        String,
+        nullable=False
+    )  # "income" ou "expense"
+
+    category = Column(
+        String,
+        nullable=False
+    )
+
+    date = Column(
+        DateTime,
+        nullable=False
+    )
+
+    description = Column(
+        String,
+        nullable=True
+    )
 
     user_id = Column(
         UUID(as_uuid=True),
